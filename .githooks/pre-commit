@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+set -e
+
+echo "Running EcoTrack pre-commit quality checks..."
+
+# 1. Block staged trailing whitespace errors
+if ! git diff --cached --check; then
+  echo ""
+  echo "ERROR: Staged files contain trailing whitespace or conflict markers."
+  echo "Fix the whitespace issues above before committing."
+  exit 1
+fi
+
+# 2. Run frontend ESLint checks when frontend dependencies are installed
+if [ -d "frontend" ] && [ -f "frontend/package.json" ]; then
+  if [ -d "frontend/node_modules" ]; then
+    echo "Running frontend ESLint..."
+    if ! npm --prefix frontend run lint; then
+      echo ""
+      echo "ERROR: Frontend ESLint failed. Fix lint errors before committing."
+      exit 1
+    fi
+  else
+    echo "Warning: frontend/node_modules not found; skipping local ESLint check (run 'npm run install:all')."
+  fi
+fi
+
+echo "All pre-commit checks passed."
